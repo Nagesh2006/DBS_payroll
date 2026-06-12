@@ -1,0 +1,288 @@
+
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+.wrap{padding:16px;overflow-x:auto}
+.canvas{position:relative;width:1100px;height:1020px}
+.tbl{position:absolute;font-family:monospace;font-size:11px;border-collapse:collapse;border:1.5px solid #555;background:#fff;min-width:168px}
+.tbl th{background:#2c4a7c;color:#fff;font-size:11.5px;font-weight:700;padding:5px 8px;text-align:center;letter-spacing:.4px}
+.tbl td{padding:2px 6px;border-bottom:1px solid #ddd;white-space:nowrap;color:#222}
+.tbl tr:last-child td{border-bottom:none}
+.pk{background:#fff8dc;font-weight:700}
+.fk{background:#e8f0fb}
+.pk td:first-child{color:#8b6914;font-weight:900;font-size:10px}
+.fk td:first-child{color:#1a5296;font-weight:700;font-size:10px}
+.cpk{background:#fff0c0}
+.cpk td:first-child{color:#7a5c00;font-weight:900;font-size:10px}
+svg.lines{position:absolute;top:0;left:0;width:100%;height:100%;overflow:visible;pointer-events:none}
+.leg{display:flex;gap:18px;flex-wrap:wrap;margin:10px 16px 0;font-size:12px;align-items:center}
+.leg-item{display:flex;align-items:center;gap:5px}
+.leg-box{width:14px;height:14px;border:1px solid #aaa}
+</style>
+<div class="leg">
+  <span style="font-weight:700;font-size:12px;color:var(--color-text-secondary)">Legend:</span>
+  <div class="leg-item"><div class="leg-box" style="background:#fff8dc"></div><span style="color:var(--color-text-secondary)">PK — Primary key</span></div>
+  <div class="leg-item"><div class="leg-box" style="background:#e8f0fb"></div><span style="color:var(--color-text-secondary)">FK — Foreign key</span></div>
+  <div class="leg-item"><div class="leg-box" style="background:#fff0c0"></div><span style="color:var(--color-text-secondary)">◆ Composite PK</span></div>
+  <div class="leg-item"><svg width="36" height="14" style="overflow:visible"><line x1="0" y1="7" x2="28" y2="7" stroke="#444" stroke-width="1.5"/><text x="30" y="11" font-size="10" fill="var(--color-text-secondary)">1</text></svg><span style="color:var(--color-text-secondary)">One</span></div>
+  <div class="leg-item"><svg width="44" height="14" style="overflow:visible"><line x1="0" y1="7" x2="24" y2="7" stroke="#444" stroke-width="1.5"/><line x1="24" y1="2" x2="32" y2="7" stroke="#444" stroke-width="1.5" fill="none"/><line x1="24" y1="12" x2="32" y2="7" stroke="#444" stroke-width="1.5" fill="none"/><line x1="30" y1="2" x2="38" y2="7" stroke="#444" stroke-width="1.5" fill="none"/><line x1="30" y1="12" x2="38" y2="7" stroke="#444" stroke-width="1.5" fill="none"/></svg><span style="color:var(--color-text-secondary)">Many</span></div>
+</div>
+<div class="wrap">
+<div class="canvas" id="cv">
+<svg class="lines" id="sv"></svg>
+
+<table class="tbl" style="left:370px;top:10px" id="t-emp">
+<tr><th colspan="3">EMPLOYEE</th></tr>
+<tr class="pk"><td>PK</td><td>EMP_ID</td><td>NUMBER (N)</td></tr>
+<tr><td></td><td>EMP_NAME</td><td>VARCHAR2 (N)</td></tr>
+<tr><td></td><td>DESIGNATION</td><td>VARCHAR2 (Y)</td></tr>
+<tr><td></td><td>DOJ</td><td>DATE (Y)</td></tr>
+<tr><td></td><td>EMAIL</td><td>VARCHAR2 (Y)</td></tr>
+<tr class="fk"><td>FK</td><td>DEPT_ID</td><td>NUMBER (N)</td></tr>
+<tr><td></td><td>EMP_STATUS</td><td>VARCHAR2 (Y)</td></tr>
+</table>
+
+<table class="tbl" style="left:10px;top:10px" id="t-dept">
+<tr><th colspan="3">DEPARTMENT</th></tr>
+<tr class="pk"><td>PK</td><td>DEPT_ID</td><td>NUMBER (N)</td></tr>
+<tr><td></td><td>DEPT_NAME</td><td>VARCHAR2 (N)</td></tr>
+<tr><td></td><td>LOCATION</td><td>VARCHAR2 (Y)</td></tr>
+<tr class="fk"><td>FK</td><td>MANAGER_ID</td><td>NUMBER (Y)</td></tr>
+</table>
+
+<table class="tbl" style="left:730px;top:10px" id="t-users">
+<tr><th colspan="3">USERS</th></tr>
+<tr class="pk"><td>PK</td><td>USER_ID</td><td>NUMBER (N)</td></tr>
+<tr><td></td><td>USERNAME</td><td>VARCHAR2 (N)</td></tr>
+<tr><td></td><td>PASSWORD</td><td>VARCHAR2 (N)</td></tr>
+<tr><td></td><td>ROLE</td><td>VARCHAR2 (Y)</td></tr>
+<tr class="fk"><td>FK</td><td>EMP_ID</td><td>NUMBER (Y)</td></tr>
+<tr><td></td><td>USER_STATUS</td><td>VARCHAR2 (Y)</td></tr>
+</table>
+
+<table class="tbl" style="left:730px;top:200px" id="t-ss">
+<tr><th colspan="3">SALARY_STRUCTURE</th></tr>
+<tr class="pk fk"><td>PK/FK</td><td>EMP_ID</td><td>NUMBER (N)</td></tr>
+<tr><td></td><td>BASIC_SALARY</td><td>NUMBER (N)</td></tr>
+<tr><td></td><td>HRA_PCT</td><td>NUMBER (Y)</td></tr>
+<tr><td></td><td>DA_PCT</td><td>NUMBER (Y)</td></tr>
+<tr><td></td><td>TA_FIXED</td><td>NUMBER (Y)</td></tr>
+<tr><td></td><td>EFFECTIVE_FROM</td><td>DATE (N)</td></tr>
+</table>
+
+<table class="tbl" style="left:10px;top:200px" id="t-sa">
+<tr><th colspan="3">SALARY_AUDIT</th></tr>
+<tr class="pk"><td>PK</td><td>AUD_ID</td><td>NUMBER (N)</td></tr>
+<tr class="fk"><td>FK</td><td>EMP_ID</td><td>NUMBER (Y)</td></tr>
+<tr><td></td><td>OLD_BASIC</td><td>NUMBER (Y)</td></tr>
+<tr><td></td><td>NEW_BASIC</td><td>NUMBER (Y)</td></tr>
+<tr><td></td><td>CHANGE_DATE</td><td>TIMESTAMP (Y)</td></tr>
+<tr><td></td><td>CHANGED_BY</td><td>VARCHAR2 (Y)</td></tr>
+</table>
+
+<table class="tbl" style="left:10px;top:490px" id="t-da">
+<tr><th colspan="3">DAILY_ATTENDANCE</th></tr>
+<tr class="cpk"><td>PK/FK</td><td>EMP_ID</td><td>NUMBER (N)</td></tr>
+<tr class="cpk"><td>PK ◆</td><td>ATT_DATE</td><td>DATE (N)</td></tr>
+<tr><td></td><td>ATT_STATUS</td><td>VARCHAR2 (N)</td></tr>
+<tr><td></td><td>IN_TIME</td><td>VARCHAR2 (Y)</td></tr>
+<tr><td></td><td>OUT_TIME</td><td>VARCHAR2 (Y)</td></tr>
+</table>
+
+<table class="tbl" style="left:280px;top:490px" id="t-att">
+<tr><th colspan="3">ATTENDANCE</th></tr>
+<tr class="cpk"><td>PK/FK</td><td>EMP_ID</td><td>NUMBER (N)</td></tr>
+<tr class="cpk"><td>PK ◆</td><td>ATT_MONTH</td><td>DATE (N)</td></tr>
+<tr><td></td><td>DAYS_PRESENT</td><td>NUMBER (N)</td></tr>
+<tr><td></td><td>DAYS_ABSENT</td><td>NUMBER (Y)</td></tr>
+<tr><td></td><td>OVERTIME_HRS</td><td>NUMBER (Y)</td></tr>
+</table>
+
+<table class="tbl" style="left:550px;top:490px" id="t-pay">
+<tr><th colspan="3">PAYROLL</th></tr>
+<tr class="cpk"><td>PK/FK</td><td>EMP_ID</td><td>NUMBER (N)</td></tr>
+<tr class="cpk"><td>PK ◆</td><td>PAY_MONTH</td><td>DATE (N)</td></tr>
+<tr><td></td><td>GROSS_SALARY</td><td>NUMBER (Y)</td></tr>
+<tr><td></td><td>TOTAL_DEDUCTIONS</td><td>NUMBER (Y)</td></tr>
+<tr><td></td><td>NET_PAY</td><td>NUMBER (N)</td></tr>
+<tr><td></td><td>PAY_STATUS</td><td>VARCHAR2 (Y)</td></tr>
+</table>
+
+<table class="tbl" style="left:820px;top:490px" id="t-ded">
+<tr><th colspan="3">DEDUCTIONS</th></tr>
+<tr class="cpk"><td>PK/FK</td><td>EMP_ID</td><td>NUMBER (N)</td></tr>
+<tr class="cpk"><td>PK ◆</td><td>DED_MONTH</td><td>DATE (N)</td></tr>
+<tr><td></td><td>PF_PCT</td><td>NUMBER (Y)</td></tr>
+<tr><td></td><td>TAX_PCT</td><td>NUMBER (Y)</td></tr>
+<tr><td></td><td>OTHER_DEDUCTIONS</td><td>NUMBER (Y)</td></tr>
+</table>
+
+</div>
+</div>
+
+<script>
+function r(id){return document.getElementById(id).getBoundingClientRect()}
+function cr(id){return document.getElementById(id).getBoundingClientRect()}
+
+function drawLines(){
+  const cv = document.getElementById('cv');
+  const cvR = cv.getBoundingClientRect();
+  const sv = document.getElementById('sv');
+  sv.innerHTML='';
+
+  function pos(id){
+    const el=document.getElementById(id);
+    const x=parseInt(el.style.left);
+    const y=parseInt(el.style.top);
+    const w=el.offsetWidth;
+    const h=el.offsetHeight;
+    return{x,y,w,h,cx:x+w/2,cy:y+h/2,
+      top:{x:x+w/2,y},bot:{x:x+w/2,y:y+h},
+      left:{x,y:y+h/2},right:{x:x+w,y:y+h/2},
+      rowY(row){return y+20+row*18+9}
+    };
+  }
+
+  function one(x,y,dir){
+    const s=8,g=svg;
+    if(dir==='right'){
+      line(x,y,x+s,y);
+      line(x+s,y-5,x+s,y+5);
+    }else if(dir==='left'){
+      line(x,y,x-s,y);
+      line(x-s,y-5,x-s,y+5);
+    }else if(dir==='up'){
+      line(x,y,x,y-s);
+      line(x-5,y-s,x+5,y-s);
+    }else{
+      line(x,y,x,y+s);
+      line(x-5,y+s,x+5,y+s);
+    }
+  }
+
+  function many(x,y,dir){
+    const s=10,g=svg;
+    if(dir==='right'){
+      line(x,y,x+s,y);
+      line(x,y-5,x+s,y);
+      line(x,y+5,x+s,y);
+    }else if(dir==='left'){
+      line(x,y,x-s,y);
+      line(x,y-5,x-s,y);
+      line(x,y+5,x-s,y);
+    }else if(dir==='up'){
+      line(x,y,x,y-s);
+      line(x-5,y,x,y-s);
+      line(x+5,y,x,y-s);
+    }else{
+      line(x,y,x,y+s);
+      line(x-5,y,x,y+s);
+      line(x+5,y,x,y+s);
+    }
+  }
+
+  let svg=sv;
+  function line(x1,y1,x2,y2,stroke,width){
+    const l=document.createElementNS('http://www.w3.org/2000/svg','line');
+    l.setAttribute('x1',x1);l.setAttribute('y1',y1);
+    l.setAttribute('x2',x2);l.setAttribute('y2',y2);
+    l.setAttribute('stroke',stroke||'#444');
+    l.setAttribute('stroke-width',width||1.5);
+    svg.appendChild(l);return l;
+  }
+  function path(d,stroke,width,dash){
+    const p=document.createElementNS('http://www.w3.org/2000/svg','path');
+    p.setAttribute('d',d);p.setAttribute('fill','none');
+    p.setAttribute('stroke',stroke||'#444');
+    p.setAttribute('stroke-width',width||1.5);
+    if(dash)p.setAttribute('stroke-dasharray',dash);
+    svg.appendChild(p);return p;
+  }
+  function label(x,y,txt,color){
+    const t=document.createElementNS('http://www.w3.org/2000/svg','text');
+    t.setAttribute('x',x);t.setAttribute('y',y);
+    t.setAttribute('font-size','11');t.setAttribute('fill',color||'#333');
+    t.setAttribute('font-family','monospace');t.setAttribute('font-weight','600');
+    t.textContent=txt;svg.appendChild(t);
+  }
+
+  const emp=pos('t-emp'),dept=pos('t-dept'),users=pos('t-users');
+  const ss=pos('t-ss'),sa=pos('t-sa'),da=pos('t-da');
+  const att=pos('t-att'),pay=pos('t-pay'),ded=pos('t-ded');
+
+  // DEPT -> EMPLOYEE (1:N) left to right
+  const dy=dept.rowY(0), ey=emp.rowY(5);
+  const mx=(dept.right.x+emp.left.x)/2;
+  path(`M${dept.right.x} ${dy} L${dept.right.x+12} ${dy} L${dept.right.x+12} ${ey} L${emp.left.x} ${ey}`);
+  one(dept.right.x+1,dy,'right');
+  many(emp.left.x,ey,'left');
+  label(dept.right.x+16,dy-4,'1','#555');
+  label(emp.left.x-14,ey-4,'N','#555');
+
+  // EMPLOYEE self-ref -> DEPARTMENT (MANAGER_ID) — arc above
+  const ex2=emp.rowY(0), dx2=dept.rowY(3);
+  path(`M${emp.left.x} ${ex2} L${emp.left.x-20} ${ex2} L${emp.left.x-20} ${30} L${dept.cx} ${30} L${dept.cx} ${dept.top.y}`);
+  one(dept.cx,dept.top.y+1,'up');
+  many(emp.left.x,ex2,'left');
+  label(emp.left.x-18,ex2-4,'N','#555');
+  label(dept.cx+4,dept.top.y+14,'1','#555');
+
+  // EMPLOYEE -> USERS (1:1)
+  const euy=emp.rowY(0);
+  path(`M${emp.right.x} ${euy} L${users.left.x} ${euy}`);
+  one(emp.right.x-1,euy,'right');
+  one(users.left.x+1,euy,'left');
+  label(emp.right.x+4,euy-4,'1','#555');
+  label(users.left.x-10,euy-4,'1','#555');
+
+  // EMPLOYEE -> SALARY_STRUCTURE (1:1)
+  const ssY=ss.rowY(0), empRY=emp.rowY(0);
+  path(`M${emp.right.x} ${empRY} L${emp.right.x+40} ${empRY} L${emp.right.x+40} ${ssY} L${ss.left.x} ${ssY}`);
+  one(emp.right.x-1,empRY,'right');
+  one(ss.left.x+1,ssY,'left');
+  label(emp.right.x+42,empRY-4,'1','#555');
+  label(ss.left.x-10,ssY-4,'1','#555');
+
+  // EMPLOYEE -> SALARY_AUDIT (1:N)
+  const saY=sa.rowY(1), empLY=emp.rowY(0);
+  path(`M${emp.left.x} ${empLY} L${sa.right.x+20} ${empLY} L${sa.right.x+20} ${saY} L${sa.right.x} ${saY}`);
+  one(emp.left.x+1,empLY,'left');
+  many(sa.right.x,saY,'right');
+  label(emp.left.x-14,empLY-4,'1','#555');
+  label(sa.right.x+4,saY-4,'N','#555');
+
+  // EMPLOYEE -> DAILY_ATTENDANCE (1:N)
+  const daY=da.rowY(0);
+  path(`M${da.top.x} ${da.top.y} L${da.top.x} ${da.top.y-20} L${emp.cx-60} ${da.top.y-20} L${emp.cx-60} ${emp.bot.y}`);
+  one(emp.cx-60,emp.bot.y-1,'down');
+  many(da.top.x,da.top.y,'up');
+  label(emp.cx-56,emp.bot.y+12,'1','#555');
+  label(da.top.x+4,da.top.y-6,'N','#555');
+
+  // EMPLOYEE -> ATTENDANCE (1:N)
+  const attY=att.rowY(0);
+  path(`M${att.top.x} ${att.top.y} L${att.top.x} ${att.top.y-30} L${emp.cx} ${att.top.y-30} L${emp.cx} ${emp.bot.y}`);
+  one(emp.cx,emp.bot.y-1,'down');
+  many(att.top.x,att.top.y,'up');
+  label(emp.cx+4,emp.bot.y+12,'1','#555');
+  label(att.top.x+4,att.top.y-8,'N','#555');
+
+  // EMPLOYEE -> PAYROLL (1:N)
+  const payY=pay.rowY(0);
+  path(`M${pay.top.x} ${pay.top.y} L${pay.top.x} ${pay.top.y-50} L${emp.cx+60} ${pay.top.y-50} L${emp.cx+60} ${emp.bot.y}`);
+  one(emp.cx+60,emp.bot.y-1,'down');
+  many(pay.top.x,pay.top.y,'up');
+  label(emp.cx+64,emp.bot.y+12,'1','#555');
+  label(pay.top.x+4,pay.top.y-8,'N','#555');
+
+  // EMPLOYEE -> DEDUCTIONS (1:N)
+  const dedY=ded.rowY(0);
+  path(`M${ded.top.x} ${ded.top.y} L${ded.top.x} ${ded.top.y-20} L${emp.right.x+30} ${ded.top.y-20} L${emp.right.x+30} ${emp.rowY(0)} L${emp.right.x} ${emp.rowY(0)}`);
+  one(emp.right.x-1,emp.rowY(0),'right');
+  many(ded.top.x,ded.top.y,'up');
+  label(emp.right.x+32,emp.rowY(0)-4,'1','#555');
+  label(ded.top.x+4,ded.top.y-6,'N','#555');
+}
+
+window.addEventListener('load',()=>setTimeout(drawLines,100));
+window.addEventListener('resize',drawLines);
+</script>
